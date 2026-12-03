@@ -92,13 +92,13 @@
       _template: "table", _replyto: val("email"),
       sterren: st.value, naam: entry.naam, functie: entry.functie || "-", email: val("email"),
       review: entry.tekst, toestemming_publicatie: "ja",
-      plak_in_reviews_json: JSON.stringify(entry) + ","
+      plak_in_reviews_json: JSON.stringify(entry) + ",",
+      _type: "review", _data: entry
     };
     sendBtn.disabled = true; sendBtn.textContent = "Bezig met versturen…";
     var done = false;
     var slow = setTimeout(function(){ if (done) return; msg.className = "form-msg"; msg.hidden = false; msg.textContent = "Je review wordt verstuurd. Dat duurt soms even; laat deze pagina open."; }, 10000);
-    fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(payload) })
-      .then(function(r){ return r.json().then(function(j){ if (!r.ok || String(j.success) !== "true") throw new Error(j.message || ("HTTP " + r.status)); }); })
+    window.leadingitSend(payload)
       .then(function(){
         msg.className = "form-msg ok"; msg.hidden = false;
         msg.textContent = "Dank je wel, " + entry.naam + "! Je review is ontvangen. We plaatsen hem na een korte controle op deze pagina.";

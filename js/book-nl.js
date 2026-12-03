@@ -142,7 +142,7 @@
   function showError(text){
     msg.className = "form-msg err"; msg.hidden = false; msg.innerHTML = "";
     var p = document.createElement("p");
-    p.textContent = "Je bestelling kon niet automatisch worden verstuurd. Stuur onderstaande gegevens naar info@leadingit.nl, dan wordt je bestelling alsnog verwerkt.";
+    p.innerHTML = "<strong>Let op: je bestelling is nog níet bij ons aangekomen.</strong> Het automatisch versturen is mislukt. Klik op <strong>Open in e-mailprogramma</strong> en verstuur de mail, of stuur onderstaande gegevens naar info@leadingit.nl. Dan verwerken we je bestelling alsnog.";
     var pre = document.createElement("pre"); pre.textContent = text;
     var actions = document.createElement("div"); actions.className = "actions";
     var mail = document.createElement("a"); mail.className = "btn btn-navy";
@@ -190,7 +190,11 @@
       totaal: euro(c.total),
       boekpresentatie: eventText(),
       levering: deliveryText(),
-      naam: val("f-naam"), email: val("f-email"), mobiel: val("f-tel"), organisatie: val("f-org"), btw_nummer: btwNr(), opmerking: val("f-opm")
+      naam: val("f-naam"), email: val("f-email"), mobiel: val("f-tel"), organisatie: val("f-org"), btw_nummer: btwNr(), opmerking: val("f-opm"),
+      // gestructureerde gegevens voor het Google-script (dat rekent de prijs zelf na)
+      _type: "bestelling",
+      _data: { aantal: n, levering: lev.value, land: c.cc, adres: val("f-adres"), postcode: val("f-postcode"), plaats: val("f-plaats"),
+               presentatie: !!(prelaunch && ev.checked), personen: prelaunch && ev.checked ? +val("f-persons") : 0 }
     };
     btn.disabled = true; btn.textContent = "Bezig met versturen…";
     // FormSubmit kan traag zijn: niet afbreken, wel de bezoeker geruststellen
@@ -209,12 +213,13 @@
       msg.appendChild(p);
     }, 90000);
     function finish(){ done = true; clearTimeout(slow); clearTimeout(veryslow); btn.disabled = false; btn.textContent = BTN_TEXT; }
-    fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(payload) })
-      .then(function(r){ return r.json().then(function(j){ if (!r.ok || String(j.success) !== "true") throw new Error(j.message || ("HTTP " + r.status)); }); })
-      .then(function(){
+    window.leadingitSend(payload)
+      .then(function(res){
         finish();
+        var nr = res && res.ordernummer ? " (bestelnummer " + res.ordernummer + ")" : "";
         msg.className = "form-msg ok"; msg.hidden = false;
-        msg.textContent = "Bedankt, " + form_name + "! Je " + (prelaunch ? "voorbestelling" : "bestelling") + " van " + n + " " + (n === 1 ? "boek" : "boeken") + " (" + euro(c.total) + ") is ontvangen. Je krijgt een betaalverzoek op je mobiele nummer en een factuur per e-mail." +
+        msg.textContent = "Bedankt, " + form_name + "! Je " + (prelaunch ? "voorbestelling" : "bestelling") + nr + " van " + n + " " + (n === 1 ? "boek" : "boeken") + " (" + euro(c.total) + ") is ontvangen." +
+          (res && res.bevestiging ? " Je ontvangt zo een bevestiging per e-mail." : "") + " Je krijgt een betaalverzoek op je mobiele nummer en een factuur per e-mail." +
           (prelaunch && ev.checked ? " In januari laten we je weten of er een plek voor je is bij de boekpresentatie." : "");
         form.reset(); update();
       })
