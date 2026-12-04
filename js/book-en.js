@@ -2,8 +2,8 @@
   // Order module for the English edition (/en/book/): Loosen the Grip, Hold the Course (ISBN 9789083392295).
   // Same dates as the Dutch edition: pre-order now, published on LAUNCH, introductory price until the day before PROMO_END.
   // Orders reach LeadingIT marked as edition "UK" (see the Google script).
-  var REGULAR = 29.95;                       // regular price incl. VAT
-  var PROMO = 26.95;                         // introductory price
+  var REGULAR = 34.95;                       // regular price incl. VAT
+  var PROMO = 29.95;                         // introductory price
   var LAUNCH = new Date(2027, 1, 10);        // 10 February 2027 (months count from 0)
   var PROMO_END = new Date(2027, 4, 11);     // introductory price until 10 May 2027
   var SHIP = { NL: 0, BE: 5.00, LU: 5.00 };  // shipping per order
@@ -34,7 +34,7 @@
   each("[data-order-eyebrow]", function(el){ el.textContent = prelaunch ? "Pre-order" : "Order"; });
   each("[data-price-box]", function(el){
     el.setAttribute("aria-label", "Price: " + euro(PRICE).replace("€", "") + " euros" +
-      (promo ? ", introductory price until 10 May 2027, then 29.95 euros" : "") + ", including shipping within the Netherlands");
+      (promo ? ", introductory price until 10 May 2027, then 34.95 euros" : "") + ", including shipping within the Netherlands");
   });
 
   var form = $("order-form");
@@ -108,7 +108,7 @@
   function orderText(){
     var c = calc();
     return [
-      "Order: Loosen the Grip, Hold the Course (English edition, premium softcover)" + (prelaunch ? " – PRE-ORDER" : ""),
+      "Order: Loosen the Grip, Hold the Course (English edition, premium hardcover)" + (prelaunch ? " – PRE-ORDER" : ""),
       "Copies: " + c.n + " × " + euro(PRICE) + " = " + euro(c.books),
       c.pct ? "Volume discount " + c.pct + "%: − " + euro(c.disc) : "Volume discount: none",
       "Shipping: " + (shipping() ? (c.ship ? euro(c.ship) + " (" + c.country + ")" : "included (Netherlands)") : "none (handed over in person)"),
@@ -163,7 +163,7 @@
       _replyto: val("f-email"),
       _autoresponse: "Thank you for your " + (prelaunch ? "pre-order" : "order") + " of Loosen the Grip, Hold the Course (" + n + "x, total " + euro(c.total) + "). You will shortly receive a payment request on your mobile number and an invoice by e-mail." + (prelaunch ? " The book is published on 10 February 2027." : "") + " Questions? E-mail info@leadingit.nl. Kind regards, Raymond Koppe",
       editie: "UK – Engelse editie",
-      boek: "Loosen the Grip, Hold the Course (premium softcover, ISBN 9789083392295)",
+      boek: "Loosen the Grip, Hold the Course (premium hardcover, ISBN 9789083392295)",
       soort: prelaunch ? "Voorbestelling" : "Bestelling",
       aantal: n, prijs_per_stuk: euro(PRICE) + (promo ? " (introductory price)" : ""), subtotaal: euro(c.books),
       staffelkorting: c.pct ? c.pct + "% (− " + euro(c.disc) + ")" : "none",
