@@ -178,10 +178,11 @@
     if (form._honey.value) return; // spam
     var c = calc(), n = c.n, text = orderText();
     var payload = {
-      _subject: (prelaunch ? "Voorbestelling boek – " : "Boekbestelling – ") + n + "x – " + (prelaunch && ev.checked ? "INTERESSE PRESENTATIE – " : "") + val("f-naam"),
+      _subject: "[NL] " + (prelaunch ? "Voorbestelling boek – " : "Boekbestelling – ") + n + "x – " + (prelaunch && ev.checked ? "INTERESSE PRESENTATIE – " : "") + val("f-naam"),
       _template: "table",
       _replyto: val("f-email"),
       _autoresponse: "Bedankt voor je " + (prelaunch ? "voorbestelling" : "bestelling") + " van Beter navigeren zonder strakker te sturen (" + n + "x, totaal " + euro(c.total) + "). Je ontvangt binnenkort een betaalverzoek op je mobiele nummer en een factuur per e-mail." + (prelaunch ? " Het boek verschijnt op 10 februari 2027." + (ev.checked ? " In januari laten we je weten of er een plek voor je is bij de boekpresentatie in de regio Rotterdam." : "") : "") + " Vragen? Mail naar info@leadingit.nl. Met vriendelijke groet, Raymond Koppe",
+      editie: "NL – Nederlandse editie",
       boek: "Beter navigeren zonder strakker te sturen (luxe hardcover, ISBN 9789083392240)",
       soort: prelaunch ? "Voorbestelling" : "Bestelling",
       aantal: n, prijs_per_stuk: euro(PRICE) + (promo ? " (introductieprijs)" : ""), subtotaal: euro(c.books),
@@ -193,7 +194,7 @@
       naam: val("f-naam"), email: val("f-email"), mobiel: val("f-tel"), organisatie: val("f-org"), btw_nummer: btwNr(), opmerking: val("f-opm"),
       // gestructureerde gegevens voor het Google-script (dat rekent de prijs zelf na)
       _type: "bestelling",
-      _data: { aantal: n, levering: lev.value, land: c.cc, adres: val("f-adres"), postcode: val("f-postcode"), plaats: val("f-plaats"),
+      _data: { editie: "NL", aantal: n, levering: lev.value, land: c.cc, adres: val("f-adres"), postcode: val("f-postcode"), plaats: val("f-plaats"),
                presentatie: !!(prelaunch && ev.checked), personen: prelaunch && ev.checked ? +val("f-persons") : 0 }
     };
     btn.disabled = true; btn.textContent = "Bezig met versturen…";
